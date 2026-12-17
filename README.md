@@ -49,7 +49,7 @@ The queue sends the oldest pending visit first. A failure leaves that visit save
 | Check | Result |
 | --- | --- |
 | Static analysis | `flutter analyze` passed. |
-| Automated tests | All 27 tests passed. Coverage was 94.6% of handwritten Dart lines (457/483), excluding generated Drift code. |
+| Automated tests | All 29 tests passed. Coverage was 94.7% of handwritten Dart lines (464/490), excluding generated Drift code. |
 | Clean checkout | A fresh clone of `f641054` from GitHub built and launched with `flutter run` on a POCO F5 (Android 15). |
 | Offline save and restart | Two visits saved in airplane mode stayed pending and were still present after a force-stop and reopen. |
 | Automatic recovery | Both offline visits synced when airplane mode was turned off, without tapping **Sync now**. |
@@ -78,7 +78,7 @@ Cold start of the release build took 338-564 ms over five launches. The test cod
 
 ## Development notes
 
-OpenAI Codex helped implement, refactor, test, and profile the app. Claude helped draft the plan, reviewed the code, and made the final fixes and cleanup: the send timeout, the midnight refresh, error logging, clearing form errors, release build settings, and removing unneeded widget wrappers. The original plan gained `drift_dev` and `build_runner` as development tools and Flutter's standalone `material_ui` package for the screens. The final layout places screens under `lib/views/visits`, shared UI under `lib/common`, and the Cubit, validators, and sync logic under `lib/core`. The UI uses bundled DM Sans with its included [font license](assets/fonts/DM-Sans-OFL.txt).
+OpenAI Codex helped implement, refactor, test, and profile the app. Claude helped draft the plan, reviewed the code, and made the final fixes and cleanup: the send timeout, the midnight refresh, error logging, clearing form errors, keeping Save above the keyboard, the app icon, release build settings, and removing unneeded widget wrappers. The original plan gained `drift_dev` and `build_runner` as development tools and Flutter's standalone `material_ui` package for the screens. The final layout places screens under `lib/views/visits`, shared UI under `lib/common`, and the Cubit, validators, and sync logic under `lib/core`. The UI uses bundled DM Sans with its included [font license](assets/fonts/DM-Sans-OFL.txt).
 
 **One thing I'd change.** Sync runs while the app is open. I'd add background sync with WorkManager on Android and BGTaskScheduler on iOS.
 
