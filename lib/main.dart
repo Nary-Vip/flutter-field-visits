@@ -1,20 +1,35 @@
-// Keep using the SDK's Material library until material_ui is approved.
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 
-void main() => runApp(const FieldVisitsApp());
+import 'common/theme/app_theme.dart';
+import 'core/cubit/visits_cubit.dart';
+import 'data/database.dart';
+import 'data/visit_repository.dart';
+import 'views/visits/visits_page.dart';
+
+void main() {
+  WidgetsFlutterBinding.ensureInitialized();
+  runApp(FieldVisitsApp(repository: VisitRepository(AppDatabase())));
+}
 
 class FieldVisitsApp extends StatelessWidget {
-  const FieldVisitsApp({super.key});
+  const FieldVisitsApp({
+    required this.repository,
+    this.now = DateTime.now,
+    super.key,
+  });
+
+  final VisitRepository repository;
+  final DateTime Function() now;
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Field Visits',
-      theme: ThemeData(useMaterial3: true),
-      home: Scaffold(
-        appBar: AppBar(title: const Text("Today's visits")),
-        body: const Center(child: Text('No visits yet')),
+      theme: AppTheme.light,
+      home: BlocProvider(
+        create: (_) => VisitsCubit(repository, now: now),
+        child: VisitsPage(repository: repository),
       ),
     );
   }

@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
+import '../core/validators/visit_validators.dart';
 import 'database.dart';
 
 class VisitRepository {
@@ -15,12 +16,10 @@ class VisitRepository {
     String? note,
   }) async {
     final trimmedName = shopName.trim();
-    if (trimmedName.isEmpty || trimmedName.runes.length > 80) {
-      throw ArgumentError('Shop name must be 1 to 80 characters.');
-    }
-    if (note != null && note.runes.length > 500) {
-      throw ArgumentError('Note must be at most 500 characters.');
-    }
+    final shopError = validateShopName(trimmedName);
+    if (shopError != null) throw ArgumentError(shopError);
+    final noteError = validateNote(note);
+    if (noteError != null) throw ArgumentError(noteError);
 
     return _database
         .into(_database.visits)
