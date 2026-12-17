@@ -45,9 +45,26 @@ The queue sends the oldest pending visit first. A failure leaves that visit save
 | Automatic recovery | Both offline visits synced when airplane mode was turned off, without tapping **Sync now**. |
 | Simulated failure | A new visit showed **Retrying** with the switch on and synced on the retry timer after the switch was turned off. |
 
-The offline and retry checks exercised the running app through its Android UI on the isolated emulator. These checks and the clean checkout ran before the last two fixes (the send timeout and the list refresh after midnight), which are covered by automated tests. iOS build and device verification are pending.
+The offline and retry checks exercised the running app through its Android UI on the isolated emulator. These checks and the clean checkout ran before the final fixes and cleanup listed under Development notes. The send timeout and midnight refresh are covered by automated tests. iOS build and device verification are pending.
 
-The POCO F5 profile run used an earlier build, before the UI polish. The list scrolled through 200 visits while the fake endpoint accepted 64 visits. One of 1,752 frames exceeded 16 ms on either the UI or raster thread. The 95th-percentile build and raster times were 2.1 ms and 12.2 ms, respectively. The slowest measured thread time was 31.8 ms. The final UI has no new physical-device frame timings.
+### Performance
+
+Measured in profile mode on a POCO F5 (Android 15) with 200 visits and simulated swipes, at both display settings. Each range covers two runs.
+
+| Scenario | Display | UI thread p95 | Raster thread p95 | Frames over 16.7 ms |
+| --- | --- | --- | --- | --- |
+| Scrolling | 60 Hz | 3.6-3.7 ms | 2.4-2.5 ms | 0 of 2,852 |
+| Scrolling during sync | 60 Hz | 4.0-4.1 ms | 2.4-2.5 ms | 0 of 2,910 |
+| Scrolling during offline retries | 60 Hz | 3.6-3.7 ms | 2.5-2.6 ms | 0 of 2,893 |
+| Opening and closing the form | 60 Hz | 2.5 ms | 4.7 ms | 1 of 1,187 |
+| Scrolling | 120 Hz | 1.8-1.9 ms | 10.9-11.2 ms | 3 of 5,241 |
+| Scrolling during sync | 120 Hz | 2.1-2.4 ms | 10.8-11.1 ms | 5 of 5,295 |
+| Scrolling during offline retries | 120 Hz | 1.9-2.0 ms | 11.0-11.1 ms | 4 of 5,294 |
+| Opening and closing the form | 120 Hz | 1.4-1.7 ms | 10.5-11.2 ms | 3 of 2,200 |
+
+At 60 Hz, scrolling missed one display refresh in 8,655 frames. At 120 Hz the app does not hold a steady 120 fps: about 10% of refreshes were missed while scrolling. A plain text list missed about 5% in the same test, so part of that comes from the phone and Flutter rather than this app.
+
+Cold start took 730-879 ms over five launches in profile mode, after a slower first launch of 1,277 ms following installation. The test code was kept out of this repository. Low-end phones and typing with the keyboard open were not measured.
 
 ## Development notes
 
