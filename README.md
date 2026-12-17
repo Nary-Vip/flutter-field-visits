@@ -16,6 +16,14 @@ flutter run
 
 The generated Drift database code is included in the repository, so the app can run from a fresh checkout without a separate generation step.
 
+### Release build
+
+```sh
+flutter build apk --release --obfuscate --split-debug-info=build/symbols
+```
+
+R8 removes unused code and resources, and `--obfuscate` renames Dart identifiers. Keep `build/symbols` to read crash stack traces from that build. The APK is signed with debug keys, so it isn't ready for a store.
+
 ## How saving and sync work
 
 The form saves to SQLite and returns to the visit list. The list updates from a live query, and the send runs independently of the save. The fake endpoint runs inside the app and uses the visit UUID to deduplicate repeated sends within an app session.
@@ -39,13 +47,13 @@ The queue sends the oldest pending visit first. A failure leaves that visit save
 | Check | Result |
 | --- | --- |
 | Static analysis | `flutter analyze` passed. |
-| Automated tests | All 26 tests passed. Coverage was 94.6% of handwritten Dart lines (457/483), excluding generated Drift code. |
+| Automated tests | All 27 tests passed. Coverage was 94.6% of handwritten Dart lines (457/483), excluding generated Drift code. |
 | Clean checkout | A fresh clone of `8076d50` built and launched with `flutter run` on an Android 16 Pixel 9 emulator. |
 | Offline save and restart | Two visits saved in airplane mode stayed pending and were still present after a force-stop and reopen. |
 | Automatic recovery | Both offline visits synced when airplane mode was turned off, without tapping **Sync now**. |
 | Simulated failure | A new visit showed **Retrying** with the switch on and synced on the retry timer after the switch was turned off. |
 
-The offline and retry checks exercised the running app through its Android UI on the isolated emulator. These checks and the clean checkout ran before the final fixes and cleanup listed under Development notes. The send timeout and midnight refresh are covered by automated tests. iOS build and device verification are pending.
+The offline, recovery, and failure checks passed on an Android emulator and again on a POCO F5 (Android 15) with an obfuscated release build. The phone run also covered form validation, a double tap on **Save**, upgrading over an earlier build with saved visits, rotation, and large text. The clean checkout ran before the final fixes and cleanup listed under Development notes. iOS build and device verification are pending.
 
 ### Performance
 
@@ -64,11 +72,11 @@ Measured in profile mode on a POCO F5 (Android 15) with 200 visits and simulated
 
 At 60 Hz, scrolling missed one display refresh in 8,655 frames. At 120 Hz the app does not hold a steady 120 fps: about 10% of refreshes were missed while scrolling. A plain text list missed about 5% in the same test, so part of that comes from the phone and Flutter rather than this app.
 
-Cold start took 730-879 ms over five launches in profile mode, after a slower first launch of 1,277 ms following installation. The test code was kept out of this repository. Low-end phones and typing with the keyboard open were not measured.
+Cold start of the release build took 338-564 ms over five launches. The test code was kept out of this repository. Low-end phones and typing with the keyboard open were not measured.
 
 ## Development notes
 
-OpenAI Codex helped implement, refactor, test, and profile the app. Claude helped draft the plan, reviewed the code, and made the final fixes and cleanup: the send timeout, the midnight refresh, error logging, and removing unneeded widget wrappers. The original plan gained `drift_dev` and `build_runner` as development tools and Flutter's standalone `material_ui` package for the screens. The final layout places screens under `lib/views/visits`, shared UI under `lib/common`, and the Cubit, validators, and sync logic under `lib/core`. The UI uses bundled DM Sans with its included [font license](assets/fonts/DM-Sans-OFL.txt).
+OpenAI Codex helped implement, refactor, test, and profile the app. Claude helped draft the plan, reviewed the code, and made the final fixes and cleanup: the send timeout, the midnight refresh, error logging, clearing form errors, release build settings, and removing unneeded widget wrappers. The original plan gained `drift_dev` and `build_runner` as development tools and Flutter's standalone `material_ui` package for the screens. The final layout places screens under `lib/views/visits`, shared UI under `lib/common`, and the Cubit, validators, and sync logic under `lib/core`. The UI uses bundled DM Sans with its included [font license](assets/fonts/DM-Sans-OFL.txt).
 
 **One thing I'd change.** Sync runs while the app is open. I'd add background sync with WorkManager on Android and BGTaskScheduler on iOS.
 
