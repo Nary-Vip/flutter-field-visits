@@ -163,6 +163,34 @@ void main() {
     expect(failed.attempts, 1);
   });
 
+  test('a send that never replies times out and does not block the queue', () {
+    fakeAsync((time) {
+      final first = _complete(time, addVisit('First shop'));
+      final second = _complete(time, addVisit('Second shop'));
+      var neverReply = true;
+      final api = _RecordingApi((visit) async {
+        if (visit.id == first.id && neverReply) await Completer<void>().future;
+      });
+      final sync = SyncService(repository, api);
+
+      unawaited(sync.requestSync());
+      time.elapse(const Duration(seconds: 29));
+      expect(api.sentIds, [first.id]);
+
+      time.elapse(const Duration(seconds: 1));
+      expect(api.sentIds, [first.id, second.id]);
+      final pending = _complete(time, repository.getUnsyncedVisits()).single;
+      expect(pending.id, first.id);
+      expect(pending.attempts, 1);
+
+      neverReply = false;
+      time.elapse(const Duration(seconds: 2));
+      expect(api.sentIds, [first.id, second.id, first.id]);
+      expect(_complete(time, repository.getUnsyncedVisits()), isEmpty);
+      _complete(time, sync.dispose());
+    });
+  });
+
   test(
     'backoff grows, caps at 60 seconds, and resets on demand and success',
     () {

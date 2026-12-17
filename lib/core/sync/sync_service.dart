@@ -9,6 +9,7 @@ class SyncService {
 
   static const _initialRetry = Duration(seconds: 2);
   static const _maxRetry = Duration(seconds: 60);
+  static const _sendTimeout = Duration(seconds: 30);
 
   final VisitRepository _repository;
   final VisitApi _api;
@@ -93,7 +94,7 @@ class SyncService {
 
   Future<bool> _sendVisit(Visit visit) async {
     try {
-      await _api.sendVisit(visit);
+      await _api.sendVisit(visit).timeout(_sendTimeout);
     } catch (_) {
       await _repository.recordFailedAttempt(visit.id);
       return false;
