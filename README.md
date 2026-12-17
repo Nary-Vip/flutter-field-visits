@@ -39,7 +39,7 @@ The queue sends the oldest pending visit first. A failure leaves that visit save
 | Check | Result |
 | --- | --- |
 | Static analysis | `flutter analyze` passed. |
-| Automated tests | All 26 tests passed. Coverage was 95.5% of handwritten Dart lines (472/494), excluding generated Drift code. |
+| Automated tests | All 26 tests passed. Coverage was 94.9% of handwritten Dart lines (479/505), excluding generated Drift code. |
 | Clean checkout | A fresh clone of `8076d50` built and launched with `flutter run` on an Android 16 Pixel 9 emulator. |
 | Offline save and restart | Two visits saved in airplane mode stayed pending and were still present after a force-stop and reopen. |
 | Automatic recovery | Both offline visits synced when airplane mode was turned off, without tapping **Sync now**. |

@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../data/database.dart';
 import '../../data/visit_repository.dart';
+import '../log_error.dart';
 import 'visits_state.dart';
 
 class VisitsCubit extends Cubit<VisitsState> {
@@ -12,6 +13,7 @@ class VisitsCubit extends Cubit<VisitsState> {
     _countSubscription = _repository.watchUnsyncedCount().listen(
       (count) => emit(state.withUnsyncedCount(count)),
       onError: (Object error, StackTrace stackTrace) {
+        logError('Could not count unsynced visits', error, stackTrace);
         emit(state.withUnsyncedCount(null));
       },
     );
@@ -43,6 +45,7 @@ class VisitsCubit extends Cubit<VisitsState> {
             state.withVisits(VisitsLoadStatus.ready, List.unmodifiable(visits)),
           ),
           onError: (Object error, StackTrace stackTrace) {
+            logError('Could not load visits', error, stackTrace);
             emit(state.withVisits(VisitsLoadStatus.error));
           },
         );

@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'common/theme/app_theme.dart';
 import 'core/cubit/visits_cubit.dart';
+import 'core/log_error.dart';
 import 'core/sync/fake_visit_api.dart';
 import 'core/sync/sync_service.dart';
 import 'data/database.dart';
@@ -60,7 +61,8 @@ class _FieldVisitsAppState extends State<FieldVisitsApp> {
     _sync = SyncService(widget.repository, widget.fakeApi);
     _connections = widget.connectionChanges.listen(
       _onConnectionChanged,
-      onError: (Object error, StackTrace stackTrace) {},
+      onError: (Object error, StackTrace stackTrace) =>
+          logError('Connectivity updates failed', error, stackTrace),
     );
     _lifecycle = AppLifecycleListener(
       onHide: _sync.pause,
@@ -79,7 +81,9 @@ class _FieldVisitsAppState extends State<FieldVisitsApp> {
     try {
       final connected = await widget.fakeApi.checkConnection();
       if (mounted && _wasConnected == previous) _onConnectionChanged(connected);
-    } catch (_) {}
+    } catch (error, stackTrace) {
+      logError('Could not check connectivity', error, stackTrace);
+    }
   }
 
   void _onConnectionChanged(bool connected) {

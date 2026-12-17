@@ -2,6 +2,7 @@ import 'dart:async';
 
 import '../../data/database.dart';
 import '../../data/visit_repository.dart';
+import '../log_error.dart';
 import 'visit_api.dart';
 
 class SyncService {
@@ -76,7 +77,8 @@ class SyncService {
     final List<Visit> visits;
     try {
       visits = await _repository.getUnsyncedVisits();
-    } catch (_) {
+    } catch (error, stackTrace) {
+      logError('Could not read unsynced visits', error, stackTrace);
       return true;
     }
 
@@ -85,7 +87,8 @@ class SyncService {
       if (_paused || _disposed) break;
       try {
         if (!await _sendVisit(visit)) failed = true;
-      } catch (_) {
+      } catch (error, stackTrace) {
+        logError('Could not save the sync result', error, stackTrace);
         failed = true;
       }
     }
@@ -95,7 +98,8 @@ class SyncService {
   Future<bool> _sendVisit(Visit visit) async {
     try {
       await _api.sendVisit(visit).timeout(_sendTimeout);
-    } catch (_) {
+    } catch (error) {
+      logError('Could not send visit ${visit.id}', error);
       await _repository.recordFailedAttempt(visit.id);
       return false;
     }

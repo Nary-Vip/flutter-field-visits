@@ -7,6 +7,7 @@ import '../../common/widgets/app_button.dart';
 import '../../common/widgets/app_entrance.dart';
 import '../../common/widgets/app_select_field.dart';
 import '../../common/widgets/app_text_field.dart';
+import '../../core/log_error.dart';
 import '../../core/validators/visit_validators.dart';
 import '../../data/database.dart';
 import '../../data/visit_repository.dart';
@@ -57,7 +58,8 @@ class _LogVisitPageState extends State<LogVisitPage> {
         outcome: outcome,
         note: _note.text.trim().isEmpty ? null : _note.text,
       );
-    } catch (_) {
+    } catch (error, stackTrace) {
+      logError('Could not save the visit', error, stackTrace);
       if (!mounted) return;
       setState(() {
         _saving = false;
