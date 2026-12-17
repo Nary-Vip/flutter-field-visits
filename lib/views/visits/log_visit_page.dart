@@ -3,9 +3,6 @@ import 'package:material_ui/material_ui.dart';
 import '../../common/theme/app_motion.dart';
 import '../../common/theme/app_theme.dart';
 import '../../common/widgets/app_action_bar.dart';
-import '../../common/widgets/app_button.dart';
-import '../../common/widgets/app_entrance.dart';
-import '../../common/widgets/app_select_field.dart';
 import '../../common/widgets/app_text_field.dart';
 import '../../core/log_error.dart';
 import '../../core/validators/visit_validators.dart';
@@ -84,7 +81,14 @@ class _LogVisitPageState extends State<LogVisitPage> {
           child: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 552),
-              child: AppEntrance(
+              child: TweenAnimationBuilder<double>(
+                tween: Tween(begin: 0, end: 1),
+                duration: AppMotion.duration(context),
+                curve: AppMotion.curve,
+                builder: (context, progress, child) => Transform.translate(
+                  offset: Offset(0, 8 * (1 - progress)),
+                  child: Opacity(opacity: progress, child: child),
+                ),
                 child: Form(
                   key: _formKey,
                   child: Column(
@@ -106,11 +110,26 @@ class _LogVisitPageState extends State<LogVisitPage> {
                         validator: validateShopName,
                       ),
                       const SizedBox(height: 16),
-                      AppSelectField<VisitOutcome>(
-                        label: 'Outcome',
-                        options: VisitOutcome.values,
-                        labelFor: (outcome) => outcome.label,
+                      DropdownButtonFormField<VisitOutcome>(
                         initialValue: _outcome,
+                        decoration: const InputDecoration(labelText: 'Outcome'),
+                        style: AppTextStyles.body,
+                        isExpanded: true,
+                        icon: const Icon(
+                          Icons.keyboard_arrow_down_rounded,
+                          color: AppColors.ink,
+                        ),
+                        dropdownColor: AppColors.white,
+                        borderRadius: const BorderRadius.all(
+                          Radius.circular(16),
+                        ),
+                        items: [
+                          for (final outcome in VisitOutcome.values)
+                            DropdownMenuItem(
+                              value: outcome,
+                              child: Text(outcome.label),
+                            ),
+                        ],
                         onChanged: _saving ? null : (value) => _outcome = value,
                         validator: validateOutcome,
                       ),
@@ -155,9 +174,9 @@ class _LogVisitPageState extends State<LogVisitPage> {
                     )
                   : const SizedBox.shrink(),
             ),
-            AppButton(
-              label: _saving ? 'Saving…' : 'Save',
+            FilledButton(
               onPressed: _saving ? null : _save,
+              child: Text(_saving ? 'Saving…' : 'Save'),
             ),
           ],
         ),

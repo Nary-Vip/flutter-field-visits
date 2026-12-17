@@ -2,7 +2,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../common/theme/app_theme.dart';
-import '../../../common/widgets/app_button.dart';
 import '../../../common/widgets/app_fade_switcher.dart';
 import '../../../core/cubit/visits_cubit.dart';
 import '../../../core/cubit/visits_state.dart';
@@ -34,9 +33,9 @@ class VisitsContent extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 const Text('Could not load visits.', style: AppTextStyles.body),
-                AppButton.text(
+                TextButton(
                   onPressed: context.read<VisitsCubit>().refreshDay,
-                  label: 'Try again',
+                  child: const Text('Try again'),
                 ),
               ],
             ),

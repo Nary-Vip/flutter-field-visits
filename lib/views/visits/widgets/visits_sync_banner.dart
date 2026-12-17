@@ -3,7 +3,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../common/theme/app_motion.dart';
 import '../../../common/theme/app_theme.dart';
-import '../../../common/widgets/app_button.dart';
 import '../../../core/cubit/visits_cubit.dart';
 import '../../../core/cubit/visits_state.dart';
 
@@ -55,7 +54,7 @@ class VisitsSyncBanner extends StatelessWidget {
                   ),
                 ],
               ),
-              AppButton.text(label: 'Sync now', onPressed: onSyncNow),
+              TextButton(onPressed: onSyncNow, child: const Text('Sync now')),
             ],
           ),
         ),

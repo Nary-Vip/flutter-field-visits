@@ -5,7 +5,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../common/theme/app_theme.dart';
 import '../../common/widgets/app_action_bar.dart';
-import '../../common/widgets/app_button.dart';
 import '../../core/cubit/visits_cubit.dart';
 import '../../core/sync/fake_visit_api.dart';
 import '../../core/sync/sync_service.dart';
@@ -108,10 +107,10 @@ class _VisitsPageState extends State<VisitsPage> {
       ),
       bottomNavigationBar: AppActionBar(
         fullWidth: false,
-        child: AppButton(
-          label: 'Log a visit',
-          icon: Icons.add_rounded,
+        child: FilledButton.icon(
           onPressed: _openForm,
+          icon: const Icon(Icons.add_rounded, size: 20),
+          label: const Text('Log a visit', textAlign: TextAlign.center),
         ),
       ),
     );
