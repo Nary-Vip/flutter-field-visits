@@ -25,19 +25,13 @@ class AppButton extends StatelessWidget {
     if (_textOnly) return TextButton(onPressed: onPressed, child: Text(label));
 
     final leadingIcon = icon;
-    return FilledButton(
+    if (leadingIcon == null) {
+      return FilledButton(onPressed: onPressed, child: Text(label));
+    }
+    return FilledButton.icon(
       onPressed: onPressed,
-      child: leadingIcon == null
-          ? Text(label)
-          : Row(
-              mainAxisSize: MainAxisSize.min,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(leadingIcon, size: 22),
-                const SizedBox(width: 8),
-                Flexible(child: Text(label)),
-              ],
-            ),
+      icon: Icon(leadingIcon, size: 20),
+      label: Text(label, textAlign: TextAlign.center),
     );
   }
 }

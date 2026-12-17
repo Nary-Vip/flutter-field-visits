@@ -107,6 +107,7 @@ class _VisitsPageState extends State<VisitsPage> {
         ),
       ),
       bottomNavigationBar: AppActionBar(
+        fullWidth: false,
         child: AppButton(
           label: 'Log a visit',
           icon: Icons.add_rounded,
@@ -121,6 +122,7 @@ class _VisitsPageState extends State<VisitsPage> {
     final repository = widget.repository;
     Navigator.of(context).push<void>(
       MaterialPageRoute<void>(
+        allowSnapshotting: false,
         builder: (_) => LogVisitPage(
           repository: repository,
           onSaved: () => unawaited(syncService.requestSync()),

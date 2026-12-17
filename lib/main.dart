@@ -100,6 +100,7 @@ class _FieldVisitsAppState extends State<FieldVisitsApp> {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Field Visits',
+      debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
       home: BlocProvider(
         create: (_) => VisitsCubit(widget.repository, now: widget.now),

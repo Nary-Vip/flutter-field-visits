@@ -1,8 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../common/theme/app_motion.dart';
 import '../../common/theme/app_theme.dart';
 import '../../common/widgets/app_action_bar.dart';
 import '../../common/widgets/app_button.dart';
+import '../../common/widgets/app_entrance.dart';
 import '../../common/widgets/app_select_field.dart';
 import '../../common/widgets/app_text_field.dart';
 import '../../core/validators/visit_validators.dart';
@@ -80,46 +82,48 @@ class _LogVisitPageState extends State<LogVisitPage> {
           child: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 552),
-              child: Form(
-                key: _formKey,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Semantics(
-                      header: true,
-                      child: const Text(
-                        'Log a visit',
-                        style: AppTextStyles.pageTitle,
+              child: AppEntrance(
+                child: Form(
+                  key: _formKey,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Semantics(
+                        header: true,
+                        child: const Text(
+                          'Log a visit',
+                          style: AppTextStyles.pageTitle,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 28),
-                    AppTextField(
-                      label: 'Shop name',
-                      controller: _shopName,
-                      enabled: !_saving,
-                      textCapitalization: TextCapitalization.words,
-                      validator: validateShopName,
-                    ),
-                    const SizedBox(height: 16),
-                    AppSelectField<VisitOutcome>(
-                      label: 'Outcome',
-                      options: VisitOutcome.values,
-                      labelFor: (outcome) => outcome.label,
-                      initialValue: _outcome,
-                      onChanged: _saving ? null : (value) => _outcome = value,
-                      validator: validateOutcome,
-                    ),
-                    const SizedBox(height: 16),
-                    AppTextField(
-                      label: 'Note (optional)',
-                      controller: _note,
-                      enabled: !_saving,
-                      textCapitalization: TextCapitalization.sentences,
-                      minLines: 3,
-                      maxLines: 5,
-                      validator: validateNote,
-                    ),
-                  ],
+                      const SizedBox(height: 28),
+                      AppTextField(
+                        label: 'Shop name',
+                        controller: _shopName,
+                        enabled: !_saving,
+                        textCapitalization: TextCapitalization.words,
+                        validator: validateShopName,
+                      ),
+                      const SizedBox(height: 16),
+                      AppSelectField<VisitOutcome>(
+                        label: 'Outcome',
+                        options: VisitOutcome.values,
+                        labelFor: (outcome) => outcome.label,
+                        initialValue: _outcome,
+                        onChanged: _saving ? null : (value) => _outcome = value,
+                        validator: validateOutcome,
+                      ),
+                      const SizedBox(height: 16),
+                      AppTextField(
+                        label: 'Note (optional)',
+                        controller: _note,
+                        enabled: !_saving,
+                        textCapitalization: TextCapitalization.sentences,
+                        minLines: 3,
+                        maxLines: 5,
+                        validator: validateNote,
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -131,19 +135,24 @@ class _LogVisitPageState extends State<LogVisitPage> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (_saveFailed)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 10),
-                child: Semantics(
-                  liveRegion: true,
-                  child: Text(
-                    'Could not save the visit. Try again.',
-                    style: AppTextStyles.supporting.copyWith(
-                      color: AppColors.error,
-                    ),
-                  ),
-                ),
-              ),
+            AnimatedSize(
+              duration: AppMotion.duration(context, AppMotion.quick),
+              curve: AppMotion.curve,
+              child: _saveFailed
+                  ? Padding(
+                      padding: const EdgeInsets.only(bottom: 10),
+                      child: Semantics(
+                        liveRegion: true,
+                        child: Text(
+                          'Could not save the visit. Try again.',
+                          style: AppTextStyles.supporting.copyWith(
+                            color: AppColors.error,
+                          ),
+                        ),
+                      ),
+                    )
+                  : const SizedBox.shrink(),
+            ),
             AppButton(
               label: _saving ? 'Saving…' : 'Save',
               onPressed: _saving ? null : _save,

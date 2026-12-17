@@ -9,6 +9,7 @@ export 'app_text_styles.dart';
 abstract final class AppTheme {
   static final light = ThemeData(
     useMaterial3: true,
+    fontFamily: AppTextStyles.fontFamily,
     scaffoldBackgroundColor: AppColors.white,
     colorScheme: const ColorScheme.light(
       primary: AppColors.neonGreen,
@@ -53,8 +54,11 @@ abstract final class AppTheme {
         foregroundColor: AppColors.ink,
         disabledBackgroundColor: AppColors.surface,
         disabledForegroundColor: AppColors.mutedInk,
-        minimumSize: const Size(0, 56),
-        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+        minimumSize: const Size(0, 52),
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.all(Radius.circular(16)),
+        ),
         textStyle: AppTextStyles.button,
       ),
     ),

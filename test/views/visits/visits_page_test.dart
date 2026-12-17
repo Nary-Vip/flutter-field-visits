@@ -49,6 +49,35 @@ void main() {
     expect(find.text('No visits yet'), findsOneWidget);
   });
 
+  _testVisits('long visit details fit a narrow screen with aligned gutters', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 680);
+    tester.view.devicePixelRatio = 1;
+    tester.platformDispatcher.textScaleFactorTestValue = 1.4;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+
+    await tester.runAsync(
+      () => repository.addVisit(
+        shopName: 'West Market Corner Shop and General Store',
+        outcome: VisitOutcome.followUp,
+        note: 'Bring the updated catalogue and check which items to reorder.',
+      ),
+    );
+    await openApp(tester);
+
+    final card = tester.getRect(find.byType(Card));
+    final button = tester.getRect(
+      find.widgetWithText(FilledButton, 'Log a visit'),
+    );
+    expect(card.left, closeTo(320 - card.right, 0.1));
+    expect(button.right, closeTo(card.right, 0.1));
+    expect(button.width, lessThanOrEqualTo(card.width));
+    expect(tester.takeException(), isNull);
+  });
+
   _testVisits('Try again reloads the visit list after a query error', (
     tester,
   ) async {
