@@ -11,9 +11,14 @@ import '../../data/visit_repository.dart';
 import 'widgets/outcome_label.dart';
 
 class LogVisitPage extends StatefulWidget {
-  const LogVisitPage({required this.repository, super.key});
+  const LogVisitPage({
+    required this.repository,
+    required this.onSaved,
+    super.key,
+  });
 
   final VisitRepository repository;
+  final VoidCallback onSaved;
 
   @override
   State<LogVisitPage> createState() => _LogVisitPageState();
@@ -38,6 +43,7 @@ class _LogVisitPageState extends State<LogVisitPage> {
     if (_saving) return;
     final outcome = _outcome;
     if (!_formKey.currentState!.validate() || outcome == null) return;
+    final onSaved = widget.onSaved;
 
     setState(() {
       _saving = true;
@@ -58,6 +64,7 @@ class _LogVisitPageState extends State<LogVisitPage> {
       return;
     }
     if (mounted) Navigator.of(context).pop();
+    onSaved();
   }
 
   @override

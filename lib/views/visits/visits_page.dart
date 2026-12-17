@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -5,14 +7,25 @@ import '../../common/theme/app_theme.dart';
 import '../../common/widgets/app_action_bar.dart';
 import '../../common/widgets/app_button.dart';
 import '../../core/cubit/visits_cubit.dart';
+import '../../core/sync/fake_visit_api.dart';
+import '../../core/sync/sync_service.dart';
 import '../../data/visit_repository.dart';
 import 'log_visit_page.dart';
+import 'widgets/sync_failure_menu.dart';
 import 'widgets/visits_content.dart';
+import 'widgets/visits_sync_banner.dart';
 
 class VisitsPage extends StatefulWidget {
-  const VisitsPage({required this.repository, super.key});
+  const VisitsPage({
+    required this.repository,
+    required this.fakeApi,
+    required this.syncService,
+    super.key,
+  });
 
   final VisitRepository repository;
+  final FakeVisitApi fakeApi;
+  final SyncService syncService;
 
   @override
   State<VisitsPage> createState() => _VisitsPageState();
@@ -41,6 +54,7 @@ class _VisitsPageState extends State<VisitsPage> {
       appBar: AppBar(
         centerTitle: false,
         titleSpacing: 24,
+        actions: [SyncFailureMenu(fakeApi: widget.fakeApi)],
         title: const Row(
           children: [
             DecoratedBox(
@@ -81,6 +95,11 @@ class _VisitsPageState extends State<VisitsPage> {
                     ),
                   ),
                 ),
+                VisitsSyncBanner(
+                  onSyncNow: () => unawaited(
+                    widget.syncService.requestSync(resetBackoff: true),
+                  ),
+                ),
                 const Expanded(child: VisitsContent()),
               ],
             ),
@@ -91,11 +110,20 @@ class _VisitsPageState extends State<VisitsPage> {
         child: AppButton(
           label: 'Log a visit',
           icon: Icons.add_rounded,
-          onPressed: () => Navigator.of(context).push<void>(
-            MaterialPageRoute<void>(
-              builder: (_) => LogVisitPage(repository: widget.repository),
-            ),
-          ),
+          onPressed: _openForm,
+        ),
+      ),
+    );
+  }
+
+  void _openForm() {
+    final syncService = widget.syncService;
+    final repository = widget.repository;
+    Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) => LogVisitPage(
+          repository: repository,
+          onSaved: () => unawaited(syncService.requestSync()),
         ),
       ),
     );

@@ -7,6 +7,43 @@ import 'package:field_visits/data/visit_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  test(
+    'addVisit rejects blank and overlong shop names without saving',
+    () async {
+      final database = AppDatabase(NativeDatabase.memory());
+      addTearDown(database.close);
+      final repository = VisitRepository(database);
+
+      await expectLater(
+        repository.addVisit(shopName: '   ', outcome: VisitOutcome.noOrder),
+        throwsArgumentError,
+      );
+      await expectLater(
+        repository.addVisit(shopName: 'A' * 81, outcome: VisitOutcome.noOrder),
+        throwsArgumentError,
+      );
+
+      expect(await repository.getUnsyncedVisits(), isEmpty);
+    },
+  );
+
+  test('addVisit rejects an overlong note without saving', () async {
+    final database = AppDatabase(NativeDatabase.memory());
+    addTearDown(database.close);
+    final repository = VisitRepository(database);
+
+    await expectLater(
+      repository.addVisit(
+        shopName: 'Corner Shop',
+        outcome: VisitOutcome.noOrder,
+        note: 'a' * 501,
+      ),
+      throwsArgumentError,
+    );
+
+    expect(await repository.getUnsyncedVisits(), isEmpty);
+  });
+
   test('a saved visit survives closing and reopening SQLite', () async {
     final directory = await Directory.systemTemp.createTemp('field_visits_');
     addTearDown(() => directory.delete(recursive: true));

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:drift/native.dart';
+import 'package:field_visits/core/sync/fake_visit_api.dart';
 import 'package:field_visits/data/database.dart';
 import 'package:field_visits/data/visit_repository.dart';
 import 'package:field_visits/main.dart';
@@ -10,20 +11,33 @@ import 'package:material_ui/material_ui.dart';
 void main() {
   late AppDatabase database;
   late VisitRepository repository;
+  late FakeVisitApi fakeApi;
   late DateTime now;
 
   setUp(() {
     now = DateTime(2026, 12, 17, 12);
     database = AppDatabase(NativeDatabase.memory());
     repository = VisitRepository(database, now: () => now);
+    fakeApi = FakeVisitApi(
+      checkConnection: () async => true,
+      latency: _testLatency,
+    );
   });
 
   tearDown(() => database.close());
 
-  Future<void> openApp(WidgetTester tester) async {
+  Future<void> openApp(
+    WidgetTester tester, {
+    Stream<bool> connectionChanges = const Stream.empty(),
+  }) async {
     await tester.runAsync(() => repository.getUnsyncedVisits());
     await tester.pumpWidget(
-      FieldVisitsApp(repository: repository, now: () => now),
+      FieldVisitsApp(
+        repository: repository,
+        fakeApi: fakeApi,
+        connectionChanges: connectionChanges,
+        now: () => now,
+      ),
     );
     await tester.pumpAndSettle();
   }
@@ -33,6 +47,63 @@ void main() {
 
     expect(find.text("Today's visits"), findsOneWidget);
     expect(find.text('No visits yet'), findsOneWidget);
+  });
+
+  _testVisits('Try again reloads the visit list after a query error', (
+    tester,
+  ) async {
+    final failingRepository = _FirstVisitQueryFails(database);
+    repository = failingRepository;
+    await tester.runAsync(
+      () => repository.addVisit(
+        shopName: 'Corner Shop',
+        outcome: VisitOutcome.followUp,
+      ),
+    );
+    await openApp(tester);
+
+    expect(failingRepository.watchCalls, 1);
+    expect(find.text('Could not load visits.'), findsOneWidget);
+    expect(find.text('Corner Shop'), findsNothing);
+
+    await tester.tap(find.text('Try again'));
+    await tester.pumpAndSettle();
+
+    expect(failingRepository.watchCalls, 2);
+    expect(find.text('Corner Shop'), findsOneWidget);
+    expect(find.text('Could not load visits.'), findsNothing);
+    expect(find.text('Try again'), findsNothing);
+  });
+
+  _testVisits('a count error hides the sync banner until the count recovers', (
+    tester,
+  ) async {
+    final counts = StreamController<int>();
+    addTearDown(counts.close);
+    repository = _ControlledPendingCountRepository(database, counts.stream);
+    await tester.runAsync(
+      () => repository.addVisit(
+        shopName: 'Corner Shop',
+        outcome: VisitOutcome.noOrder,
+      ),
+    );
+    await openApp(tester);
+
+    counts.add(2);
+    await tester.pumpAndSettle();
+    expect(find.text('2 visits waiting to sync'), findsOneWidget);
+
+    counts.addError(StateError('Test pending-count failure'));
+    await tester.pumpAndSettle();
+    expect(find.text('2 visits waiting to sync'), findsNothing);
+    expect(find.text('Sync now'), findsNothing);
+    expect(find.text('Corner Shop'), findsOneWidget);
+    expect(find.text('Could not load visits.'), findsNothing);
+
+    counts.add(1);
+    await tester.pumpAndSettle();
+    expect(find.text('1 visit waiting to sync'), findsOneWidget);
+    expect(find.text('Sync now'), findsOneWidget);
   });
 
   _testVisits('requires a shop name and an outcome', (tester) async {
@@ -77,6 +148,10 @@ void main() {
   });
 
   _testVisits('a saved visit appears on the list as Waiting', (tester) async {
+    fakeApi = FakeVisitApi(
+      checkConnection: () async => true,
+      latency: const Duration(seconds: 3),
+    );
     await openApp(tester);
     await _openForm(tester);
     await _fillForm(tester);
@@ -155,7 +230,76 @@ void main() {
     expect(find.text('Second day'), findsOneWidget);
   });
 
-  _testVisits('scrolls through 200 visits to the oldest row', (tester) async {
+  _testVisits('the failure switch and Sync now update the saved row', (
+    tester,
+  ) async {
+    await openApp(tester);
+    await _toggleFailure(tester);
+    expect(fakeApi.simulateFailure, isTrue);
+    await _openForm(tester);
+    await _fillForm(tester);
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    await tester.pump(_testLatency);
+    expect(find.text('Retrying'), findsOneWidget);
+    expect(find.text('1 visit waiting to sync'), findsOneWidget);
+
+    await _toggleFailure(tester);
+    expect(fakeApi.simulateFailure, isFalse);
+    await tester.tap(find.text('Sync now'));
+    await tester.pump();
+    await tester.pump(_testLatency);
+    expect(find.text('Synced'), findsOneWidget);
+    expect(find.text('Sync now'), findsNothing);
+  });
+
+  _testVisits(
+    'the banner counts earlier visits and reconnecting retries them',
+    (tester) async {
+      var online = false;
+      final connections = StreamController<bool>();
+      addTearDown(connections.close);
+      fakeApi = FakeVisitApi(
+        checkConnection: () async => online,
+        latency: _testLatency,
+      );
+      await tester.runAsync(() async {
+        now = DateTime(2026, 12, 16, 12);
+        await repository.addVisit(
+          shopName: 'Earlier shop',
+          outcome: VisitOutcome.noOrder,
+        );
+        now = DateTime(2026, 12, 17, 12);
+        await repository.addVisit(
+          shopName: 'Today’s shop',
+          outcome: VisitOutcome.noOrder,
+        );
+      });
+      await openApp(tester, connectionChanges: connections.stream);
+      expect(find.text('Earlier shop'), findsNothing);
+      expect(find.text('2 visits waiting to sync'), findsOneWidget);
+      await tester.pump(_testLatency);
+      await tester.pump(_testLatency);
+      expect(find.text('Retrying'), findsOneWidget);
+
+      online = true;
+      connections.add(true);
+      await tester.pump();
+      await tester.pump(_testLatency);
+      expect(find.text('1 visit waiting to sync'), findsOneWidget);
+      await tester.pump(_testLatency);
+      expect(find.text('Synced'), findsOneWidget);
+      expect(find.text('Sync now'), findsNothing);
+    },
+  );
+
+  _testVisits('scrolls to the oldest of 200 visits during sync', (
+    tester,
+  ) async {
+    fakeApi = FakeVisitApi(
+      checkConnection: () async => true,
+      latency: const Duration(milliseconds: 50),
+    );
     await tester.runAsync(() async {
       final first = DateTime(2026, 12, 17, 8);
       for (var index = 1; index <= 200; index++) {
@@ -167,6 +311,7 @@ void main() {
       }
     });
     await openApp(tester);
+    final syncedBeforeScrolling = fakeApi.storedVisitCount;
     expect(find.text('Shop 200'), findsOneWidget);
     expect(find.text('Shop 1'), findsNothing);
 
@@ -179,6 +324,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Shop 1').hitTestable(), findsOneWidget);
     expect(find.text('Shop 200'), findsNothing);
+    expect(fakeApi.storedVisitCount, greaterThan(syncedBeforeScrolling));
+    expect(fakeApi.storedVisitCount, lessThan(200));
     expect(tester.takeException(), isNull);
   });
 }
@@ -189,16 +336,26 @@ void _testVisits(String description, WidgetTesterCallback body) {
       await body(tester);
     } finally {
       await tester.pumpWidget(const SizedBox.shrink());
-      await tester.pump(Duration.zero);
+      // A send already in flight can finish after the widget tree is disposed.
+      await tester.pump(const Duration(seconds: 4));
     }
   });
 }
+
+const _testLatency = Duration(milliseconds: 700);
 
 final _shopField = find.widgetWithText(TextFormField, 'Shop name');
 final _noteField = find.widgetWithText(TextFormField, 'Note (optional)');
 
 Future<void> _openForm(WidgetTester tester) async {
   await tester.tap(find.text('Log a visit'));
+  await tester.pumpAndSettle();
+}
+
+Future<void> _toggleFailure(WidgetTester tester) async {
+  await tester.tap(find.byTooltip('Sync options'));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text('Simulate failure'));
   await tester.pumpAndSettle();
 }
 
@@ -226,4 +383,28 @@ class _FailingVisitRepository extends VisitRepository {
     required VisitOutcome outcome,
     String? note,
   }) => pendingSave.future;
+}
+
+class _FirstVisitQueryFails extends VisitRepository {
+  _FirstVisitQueryFails(super.database);
+
+  int watchCalls = 0;
+
+  @override
+  Stream<List<Visit>> watchVisitsForDay(DateTime day) {
+    watchCalls++;
+    if (watchCalls == 1) {
+      return Stream.error(StateError('Test visit query failure'));
+    }
+    return super.watchVisitsForDay(day);
+  }
+}
+
+class _ControlledPendingCountRepository extends VisitRepository {
+  _ControlledPendingCountRepository(super.database, this.counts);
+
+  final Stream<int> counts;
+
+  @override
+  Stream<int> watchUnsyncedCount() => counts;
 }
