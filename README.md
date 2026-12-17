@@ -2,6 +2,8 @@
 
 Field Visits is an offline-first phone app for agents visiting shops. Log the shop name, outcome, and an optional note. The home screen shows today's visits and their sync status. Saved visits survive an app restart.
 
+**[Download the Android APK](https://github.com/Nary-Vip/flutter-field-visits/releases/download/v.1.0.0/field-visits-v1.0.0.apk)** (v1.0.0, Android 7.0 or newer), or run it from source as described below.
+
 ## Run locally
 
 **Requires Flutter 3.50 or newer (Dart 3.14).** The Android build was verified with Flutter 3.50.0 and Dart 3.14.0.
@@ -48,12 +50,12 @@ The queue sends the oldest pending visit first. A failure leaves that visit save
 | --- | --- |
 | Static analysis | `flutter analyze` passed. |
 | Automated tests | All 27 tests passed. Coverage was 94.6% of handwritten Dart lines (457/483), excluding generated Drift code. |
-| Clean checkout | A fresh clone of `8076d50` built and launched with `flutter run` on an Android 16 Pixel 9 emulator. |
+| Clean checkout | A fresh clone of `f641054` from GitHub built and launched with `flutter run` on a POCO F5 (Android 15). |
 | Offline save and restart | Two visits saved in airplane mode stayed pending and were still present after a force-stop and reopen. |
 | Automatic recovery | Both offline visits synced when airplane mode was turned off, without tapping **Sync now**. |
 | Simulated failure | A new visit showed **Retrying** with the switch on and synced on the retry timer after the switch was turned off. |
 
-The offline, recovery, and failure checks passed on an Android emulator and again on a POCO F5 (Android 15) with an obfuscated release build. The phone run also covered form validation, a double tap on **Save**, upgrading over an earlier build with saved visits, rotation, and large text. The clean checkout ran before the final fixes and cleanup listed under Development notes. iOS build and device verification are pending.
+The offline, recovery, and failure checks passed on an Android emulator and again on a POCO F5 (Android 15) with an obfuscated release build. The phone run also covered form validation, a double tap on **Save**, upgrading over an earlier build with saved visits, rotation, and large text. iOS build and device verification are pending.
 
 ### Performance
 
