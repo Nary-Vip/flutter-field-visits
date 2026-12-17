@@ -2,7 +2,7 @@
 
 Field Visits is an offline-first phone app for agents visiting shops. Log the shop name, outcome, and an optional note. The home screen shows today's visits and their sync status. Saved visits survive an app restart.
 
-**[Download the Android APK](https://github.com/Nary-Vip/flutter-field-visits/releases/download/v.1.0.0/field-visits-v1.0.0.apk)** (v1.0.0, Android 7.0 or newer), or run it from source as described below.
+**[Download the Android APK](https://github.com/Nary-Vip/flutter-field-visits/releases/download/v.1.0.1/field-visits-v1.0.1.apk)** (v1.0.1, Android 7.0 or newer), or run it from source as described below.
 
 ## Run locally
 
