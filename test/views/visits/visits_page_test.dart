@@ -179,6 +179,43 @@ void main() {
     expect(find.text('Choose an outcome'), findsNothing);
   });
 
+  _testVisits('Save stays above the keyboard while typing', (tester) async {
+    tester.view.physicalSize = const Size(360, 720);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await openApp(tester);
+    await _openForm(tester);
+
+    tester.view.viewInsets = const FakeViewPadding(bottom: 300);
+    await tester.pumpAndSettle();
+
+    final save = find.widgetWithText(FilledButton, 'Save');
+    expect(tester.getRect(save).bottom, lessThanOrEqualTo(720 - 300));
+    expect(save.hitTestable(), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  _testVisits('the landscape keyboard leaves the typed field visible', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(800, 360);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await openApp(tester);
+    await _openForm(tester);
+
+    tester.view.viewInsets = const FakeViewPadding(bottom: 225);
+    await tester.showKeyboard(_shopField);
+    await tester.pumpAndSettle();
+
+    final field = tester.getRect(
+      find.descendant(of: _shopField, matching: find.byType(EditableText)),
+    );
+    expect(field.bottom, lessThanOrEqualTo(360 - 225));
+    expect(_shopField.hitTestable(), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   _testVisits('shows errors beside overlong shop names and notes', (
     tester,
   ) async {
