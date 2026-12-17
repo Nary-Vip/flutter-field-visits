@@ -26,6 +26,7 @@ class AppTextField extends StatelessWidget {
   Widget build(BuildContext context) => TextFormField(
     controller: controller,
     validator: validator,
+    autovalidateMode: AutovalidateMode.onUserInteractionIfError,
     enabled: enabled,
     textCapitalization: textCapitalization,
     minLines: minLines,

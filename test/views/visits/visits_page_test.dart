@@ -160,6 +160,25 @@ void main() {
     expect(await tester.runAsync(repository.getUnsyncedVisits), isEmpty);
   });
 
+  _testVisits('a field error clears once that field is corrected', (
+    tester,
+  ) async {
+    await openApp(tester);
+    await _openForm(tester);
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(find.text('Enter a shop name'), findsOneWidget);
+    expect(find.text('Choose an outcome'), findsOneWidget);
+
+    await tester.enterText(_shopField, 'Corner Shop');
+    await tester.pumpAndSettle();
+    expect(find.text('Enter a shop name'), findsNothing);
+    expect(find.text('Choose an outcome'), findsOneWidget);
+
+    await _chooseOutcome(tester);
+    expect(find.text('Choose an outcome'), findsNothing);
+  });
+
   _testVisits('shows errors beside overlong shop names and notes', (
     tester,
   ) async {

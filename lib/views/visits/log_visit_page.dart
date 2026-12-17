@@ -132,6 +132,8 @@ class _LogVisitPageState extends State<LogVisitPage> {
                         ],
                         onChanged: _saving ? null : (value) => _outcome = value,
                         validator: validateOutcome,
+                        autovalidateMode:
+                            AutovalidateMode.onUserInteractionIfError,
                       ),
                       const SizedBox(height: 16),
                       AppTextField(
