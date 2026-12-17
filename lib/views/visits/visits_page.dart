@@ -120,12 +120,16 @@ class _VisitsPageState extends State<VisitsPage> {
   void _openForm() {
     final syncService = widget.syncService;
     final repository = widget.repository;
+    final visitsCubit = context.read<VisitsCubit>();
     Navigator.of(context).push<void>(
       MaterialPageRoute<void>(
         allowSnapshotting: false,
         builder: (_) => LogVisitPage(
           repository: repository,
-          onSaved: () => unawaited(syncService.requestSync()),
+          onSaved: () {
+            visitsCubit.refreshDay();
+            unawaited(syncService.requestSync());
+          },
         ),
       ),
     );

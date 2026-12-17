@@ -259,6 +259,22 @@ void main() {
     expect(find.text('Second day'), findsOneWidget);
   });
 
+  _testVisits('a visit saved after midnight appears without leaving the app', (
+    tester,
+  ) async {
+    now = DateTime(2026, 12, 17, 23, 58);
+    await openApp(tester);
+
+    now = DateTime(2026, 12, 18, 0, 2);
+    await _openForm(tester);
+    await _fillForm(tester);
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Corner Shop'), findsOneWidget);
+    expect(find.text('No visits yet'), findsNothing);
+  });
+
   _testVisits('the failure switch and Sync now update the saved row', (
     tester,
   ) async {
